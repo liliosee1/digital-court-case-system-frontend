@@ -16,10 +16,10 @@ API backend for the Digital Court Case Tracking and Scheduling System (Gasabo Pr
 2. `pip install -r requirements.txt`
 3. Copy `.env.example` to `.env` and fill in `DATABASE_URL` (Postgres — Supabase or local) and a real `SECRET_KEY`.
 4. `python manage.py migrate`
-5. `python manage.py seed_demo_data` — creates roles, demo users, courtrooms, parties, cases and hearings matching the frontend's mock data and demo accounts.
+5. `python manage.py seed_demo_data` — creates roles, demo users, courtrooms, parties, cases and hearings matching the frontend's mock data and demo accounts. **Only run this against a fresh/local database** — the live deployment intentionally has just one administrator account (see [PROJECT_OVERVIEW.md](../PROJECT_OVERVIEW.md#accounts-and-access)); re-running this against it would recreate the other demo accounts.
 6. `python manage.py runserver 8000`
 
-Demo logins (password `password`): `admin@gasabo.gov.rw`, `registrar@gasabo.gov.rw`, `judge@gasabo.gov.rw`, `advocate@gasabo.gov.rw`.
+Demo logins created by the seed command above (password `password`): `admin@gasabo.gov.rw`, `registrar@gasabo.gov.rw`, `judge@gasabo.gov.rw`, `advocate@gasabo.gov.rw`. These only exist if you've run the seed command on that database.
 
 ## Tests
 

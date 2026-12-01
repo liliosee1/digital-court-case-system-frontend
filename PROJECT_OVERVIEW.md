@@ -4,16 +4,9 @@ This document explains the full system end to end: what each piece is, how they 
 
 ## Architecture
 
-```
-┌─────────────────────┐        HTTPS/JSON        ┌──────────────────────┐        SQL (TLS)        ┌──────────────────┐
-│  Next.js frontend    │ ───────────────────────► │  Django REST backend │ ───────────────────────► │  Supabase Postgres │
-│  (Vercel)             │ ◄─────────────────────── │  (Render, free plan) │ ◄─────────────────────── │  (managed DB)      │
-└─────────────────────┘        JWT in header       └──────────────────────┘                          └──────────────────┘
-                                                              │
-                                                              │ transactional email (HTTP API)
-                                                              ▼
-                                                        Resend (set-password invite emails)
-```
+- **Frontend** (Next.js, on Vercel) ↔ **Backend** (Django REST, on Render): plain HTTPS/JSON, authenticated with a JWT in the `Authorization` header.
+- **Backend** ↔ **Database**: PostgreSQL over a TLS connection to Supabase.
+- **Backend** → **Resend**: a transactional HTTP API call, used only to send the "set your password" invite link when an administrator creates a new account.
 
 - **Frontend**: Next.js 14 App Router, TypeScript (strict), Tailwind CSS. Deployed on Vercel, auto-deploys from `main`.
 - **Backend**: Django 6 + Django REST Framework. Deployed on Render (free web service), auto-deploys from `main` with `rootDir: backend` (see [render.yaml](render.yaml)).

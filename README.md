@@ -17,9 +17,9 @@ Use `npm run lint`, `npm run type-check` and `npm run build` for checks and prod
 
 Development and production builds use separate Next.js output folders to prevent stale Webpack chunks when switching between `npm run dev` and `npm run build`. If the dev server is already running, stop it with `Ctrl+C` and restart `npm run dev` after pulling configuration changes.
 
-## Demo roles
+## Demo roles (mock mode only)
 
-Sign in at `/login` with one of these emails and the password `password`:
+With `NEXT_PUBLIC_USE_MOCKS=true` (the default), sign in at `/login` with any of these emails and the password `password` — mock mode never checks a real account, it just derives the role from the email:
 
 - `admin@gasabo.gov.rw` — administrator
 - `registrar@gasabo.gov.rw` — registrar
@@ -27,6 +27,8 @@ Sign in at `/login` with one of these emails and the password `password`:
 - `advocate@gasabo.gov.rw` — advocate
 
 The demo session uses a role cookie. Role menus and route permissions are defined in `src/lib/nav.ts` and `src/middleware.ts`; `/track` remains public. Sign out and sign back in with a different role email to review the role-specific screens.
+
+**This does not apply once `NEXT_PUBLIC_USE_MOCKS=false`** (real backend, including the live deployment) — there, login checks a real account against the database. See [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md#accounts-and-access) for how accounts actually work there.
 
 ## Mock data and backend
 

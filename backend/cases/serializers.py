@@ -1,7 +1,6 @@
 from rest_framework import serializers
 
 from accounts.models import User
-from hearings.models import Hearing
 from parties.models import Party
 
 from .models import Case, CaseHistory

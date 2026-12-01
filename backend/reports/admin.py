@@ -1,3 +1,1 @@
-from django.contrib import admin
-
-# Register your models here.
+# This app has no models to register in the admin site.

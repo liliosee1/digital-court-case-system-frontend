@@ -31,7 +31,7 @@ class Command(BaseCommand):
         admin = user('admin@gasabo.gov.rw', 'Aline Mukamana', '+250 788 100 101', Role.ADMINISTRATOR)
         registrar = user('registrar@gasabo.gov.rw', 'Jean Claude Niyonsenga', '+250 788 100 202', Role.REGISTRAR)
         judge_a = user('judge@gasabo.gov.rw', 'Judge A. Mukamana', '+250 788 100 303', Role.JUDGE)
-        advocate = user('advocate@gasabo.gov.rw', 'Eric Habimana', '+250 788 100 404', Role.ADVOCATE)
+        user('advocate@gasabo.gov.rw', 'Eric Habimana', '+250 788 100 404', Role.ADVOCATE)
         judge_j = user('judge.habimana@gasabo.gov.rw', 'Judge J. Habimana', '+250 788 100 305', Role.JUDGE)
         judge_c = user('judge.uwase@gasabo.gov.rw', 'Judge C. Uwase', '+250 788 100 306', Role.JUDGE)
         if admin.is_superuser is False:
