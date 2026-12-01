@@ -2,7 +2,7 @@
 
 Frontend for Gasabo Primary Court, built with Next.js App Router, TypeScript strict mode and Tailwind CSS. It uses the supplied Rwanda flag colours and the court dashboard design tokens.
 
-The Django REST API backend lives in [backend/](backend/README.md) — see that README for backend setup, auth, and deployment. The API contract both sides implement is in [docs/API_CONTRACT.md](docs/API_CONTRACT.md).
+The Django REST API backend lives in [backend/](backend/README.md) — see that README for backend setup, auth, and deployment. The API contract both sides implement is in [docs/API_CONTRACT.md](docs/API_CONTRACT.md). For a full walkthrough of how the whole system (frontend, backend, database, email, hosting) fits together and was built, see [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md).
 
 **Live deployment**: frontend on Vercel, backend on Render, database on Supabase Postgres. Local `.env.local`/`backend/.env` files are git-ignored — copy from the matching `.env.example` and fill in your own values; never commit real secrets.
 
