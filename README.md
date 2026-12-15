@@ -19,7 +19,7 @@ Development and production builds use separate Next.js output folders to prevent
 
 ## Demo roles (mock mode only)
 
-With `NEXT_PUBLIC_USE_MOCKS=true` (the default), sign in at `/login` with any of these emails and the password `password` — mock mode never checks a real account, it just derives the role from the email:
+With `NEXT_PUBLIC_USE_MOCKS=true` (explicit local mock mode), sign in at `/login` with any of these emails and the password `password` — mock mode never checks a real account, it just derives the role from the email:
 
 - `admin@gasabo.gov.rw` — administrator
 - `registrar@gasabo.gov.rw` — registrar
@@ -28,10 +28,10 @@ With `NEXT_PUBLIC_USE_MOCKS=true` (the default), sign in at `/login` with any of
 
 The demo session uses a role cookie. Role menus and route permissions are defined in `src/lib/nav.ts` and `src/middleware.ts`; `/track` remains public. Sign out and sign back in with a different role email to review the role-specific screens.
 
-**This does not apply once `NEXT_PUBLIC_USE_MOCKS=false`** (real backend, including the live deployment) — there, login checks a real account against the database. See [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md#accounts-and-access) for how accounts actually work there.
+**The live API is the default when `NEXT_PUBLIC_USE_MOCKS` is unset or `false`** — there, login checks a real account against the database. See [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md#accounts-and-access) for how accounts actually work there.
 
 ## Mock data and backend
 
-Mock data is enabled by default. Set `NEXT_PUBLIC_USE_MOCKS=true` to use the in-memory services in `src/lib/api/mocks`. To use Django REST, set `NEXT_PUBLIC_USE_MOCKS=false` and set `NEXT_PUBLIC_API_URL` to the API root. All HTTP requests are routed through `src/lib/api/client.ts`; service endpoints and expected response shapes are documented in [docs/API_CONTRACT.md](docs/API_CONTRACT.md).
+The app uses Django REST by default. Set `NEXT_PUBLIC_USE_MOCKS=true` only when you explicitly want the in-memory local demo services. Set `NEXT_PUBLIC_API_URL` to the API root for the backend. All HTTP requests are routed through `src/lib/api/client.ts`; service endpoints and expected response shapes are documented in [docs/API_CONTRACT.md](docs/API_CONTRACT.md).
 
 Mock changes are held in memory and reset on refresh. Sample names and contact details are placeholders. Screens use the simplest available controls where the brief did not define a full workflow.

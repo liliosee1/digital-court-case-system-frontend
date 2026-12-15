@@ -49,7 +49,7 @@ New accounts are **not** created with a default password. When an administrator 
 
 The user follows that link to `/reset-password?uid=...&token=...` and chooses their own password. If `RESEND_API_KEY` isn't configured, the backend logs the link instead of emailing it (useful for local development without an email provider).
 
-**Current state of the live system**: every account except the administrator (`admin@gasabo.gov.rw`) has been removed. Anyone else who needs access must be re-added by the administrator through the Users screen, which triggers the invite-email flow above — there are no other standing accounts or demo passwords on the live deployment.
+**Current state of the live system**: the database is the source of truth for existing accounts and court records. This repository does not assume the database is empty or make changes to live records. Existing users retain the additive migration default of `approved`; self-registration creates inactive pending applications for administrator review.
 
 ## Deployment
 
@@ -65,3 +65,13 @@ No real secret is committed anywhere in this repository. `backend/.env` and `.en
 ## Why not Auth0?
 
 JWT authentication, role permissions, rate limiting, and an email-based password-reset flow were all built directly on Django/DRF rather than an external identity provider. Auth0 would mainly earn its cost if the project needed social login, SSO, or MFA — none of which were requested — and would also mean migrating the already-working account system to a third-party service for no functional gain.
+
+## Registration, approval and real records
+
+The public `/register` page submits a pending application to `POST /api/auth/register/`. Pending and rejected users receive no JWT. Administrators review applications through `/account-approvals`; approval assigns the requested role and activates the account, while rejection retains an inactive audit record. Administrator-created users through `/api/users/` retain the existing invite and set-password flow and remain approved by default.
+
+Management permissions on parties, courtrooms and users remain unchanged. Registration and scheduling forms use role-restricted read-only lookup endpoints. The dashboard reads current database counts, future scheduled hearings and recent case history from `/api/dashboard/summary/`. Running application pages use the real API by default; mock data is limited to service code and is enabled only when `NEXT_PUBLIC_USE_MOCKS=true` is explicitly set for local development.
+
+Advocate access is tied to the additive `Case.advocates` relation. Advocates only see linked cases and those cases' hearings; administrators and registrars can assign approved advocates in the case edit form. Case status labels on the dashboard map `Registered` to Pending, `Assigned` + `In hearing` + `Adjourned` to Active, and `Decided` to Completed / closed.
+
+Render runs Django migrations during service startup as defined in `render.yaml`. The new account and advocate migrations are additive; review their generated SQL before deploying. Do not run migrations against the production database from a local environment.
