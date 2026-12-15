@@ -140,5 +140,8 @@ Manual QA checklist for the deployed environment:
 - Advocates are linked through the additive `Case.advocates` many-to-many relation. Approved advocates are selectable on the administrator/registrar case edit screen; unlinked advocates get an empty result set.
 - The reason-for-adjournment field remains validation-only because the existing Hearing model has no storage field, as requested.
 - Administrator-created users continue to receive the existing invite flow and remain approved by default.
+- Approval/rejection email notifications were not added; they were optional and are not needed to complete the approval action.
+- Judge hearing lists are restricted to hearings assigned to the authenticated judge, matching the existing judge-specific schedule flow.
 - I did not inspect or alter Supabase data. SQL checks above are for an operator to run in the Supabase SQL editor.
 - I did not run `makemigrations`, `sqlmigrate` or tests against the production database. All Django checks/tests were configured to SQLite memory.
+- Out of scope: `SetPasswordView` still applies only a minimum length check to invited-user passwords; registration uses the stricter Django validators. The unused `Topbar.tsx` component still contains demo-user switching, but it is not mounted by the current `AppShell`. The Reports export button remains a placeholder notice rather than a file export.
