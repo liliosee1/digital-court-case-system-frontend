@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 from parties.models import Party
 
@@ -29,6 +30,7 @@ class Case(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='assigned_cases'
     )
     participants = models.ManyToManyField(Party, through='CaseParticipant', related_name='cases')
+    advocates = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name='advocate_cases')
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='created_cases')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -43,7 +45,7 @@ class Case(models.Model):
     def next_hearing(self):
         from hearings.models import Hearing
         upcoming = (
-            self.hearings.filter(status=Hearing.SCHEDULED)
+            self.hearings.filter(status=Hearing.SCHEDULED, hearing_date__gte=timezone.localdate())
             .order_by('hearing_date', 'hearing_time')
             .first()
         )

@@ -13,6 +13,11 @@ class HearingViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         qs = Hearing.objects.select_related('case', 'judge', 'courtroom')
         params = self.request.query_params
+        role = self.request.user.role_name
+        if role == 'judge':
+            qs = qs.filter(judge=self.request.user)
+        elif role == 'advocate':
+            qs = qs.filter(case__advocates=self.request.user)
         if case := params.get('case'):
             qs = qs.filter(case_id=case)
         if judge := params.get('judge'):

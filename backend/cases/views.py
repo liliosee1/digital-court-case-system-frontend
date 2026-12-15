@@ -17,13 +17,19 @@ class CaseViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         qs = Case.objects.select_related('assigned_judge').prefetch_related('participants', 'hearings')
         params = self.request.query_params
+        if self.request.user.role_name == 'advocate':
+            qs = qs.filter(advocates=self.request.user)
+        if self.request.user.role_name == 'judge' and params.get('mine') == 'true':
+            qs = qs.filter(assigned_judge=self.request.user)
         if search := params.get('search'):
             qs = qs.filter(case_number__icontains=search) | qs.filter(title__icontains=search)
         if status := params.get('status'):
             qs = qs.filter(status=status)
         if case_type := params.get('type'):
             qs = qs.filter(case_type=case_type)
-        if judge := params.get('judge'):
+        if judge_id := params.get('assigned_judge') or params.get('judge_id'):
+            qs = qs.filter(assigned_judge_id=judge_id)
+        elif judge := params.get('judge'):
             qs = qs.filter(assigned_judge__full_name=judge)
         return qs.order_by('-created_at')
 

@@ -1,3 +1,6 @@
+import re
+from django.db import IntegrityError, transaction
+from django.utils import timezone
 from rest_framework import serializers
 
 from accounts.models import User
@@ -20,20 +23,30 @@ class CaseSerializer(serializers.ModelSerializer):
     judge = serializers.SerializerMethodField()
     courtroom = serializers.SerializerMethodField()
     parties = serializers.SerializerMethodField()
+    party_details = serializers.SerializerMethodField()
     next_hearing = serializers.SerializerMethodField()
     assigned_judge_id = serializers.PrimaryKeyRelatedField(source='assigned_judge', read_only=True)
     participant_ids = serializers.PrimaryKeyRelatedField(
         source='participants', queryset=Party.objects.all(), many=True, write_only=True, required=False
     )
+    advocate_ids = serializers.PrimaryKeyRelatedField(source='advocates', queryset=User.objects.filter(role__name='advocate', is_active=True, approval_status='approved'), many=True, write_only=True, required=False)
+    current_advocate_ids = serializers.PrimaryKeyRelatedField(source='advocates', many=True, read_only=True)
 
     class Meta:
         model = Case
         fields = [
             'id', 'case_number', 'case_type', 'title', 'description', 'filing_date', 'status',
-            'assigned_judge_id', 'judge', 'courtroom', 'parties', 'next_hearing', 'participant_ids',
+            'assigned_judge_id', 'judge', 'courtroom', 'parties', 'party_details', 'next_hearing', 'participant_ids', 'advocate_ids', 'current_advocate_ids',
             'created_by', 'created_at', 'updated_at',
         ]
         read_only_fields = ['id', 'case_number', 'status', 'created_by', 'created_at', 'updated_at']
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get('request')
+        if not request or not request.user.is_authenticated:
+            data.pop('current_advocate_ids', None)
+        return data
 
     def get_judge(self, obj):
         return obj.assigned_judge.full_name if obj.assigned_judge else 'Not yet assigned'
@@ -45,6 +58,9 @@ class CaseSerializer(serializers.ModelSerializer):
     def get_parties(self, obj):
         return [p.full_name for p in obj.participants.all()]
 
+    def get_party_details(self, obj):
+        return [{'id': p.id, 'full_name': p.full_name, 'party_type': p.party_type} for p in obj.participants.all()]
+
     def get_next_hearing(self, obj):
         hearing = obj.next_hearing
         if not hearing:
@@ -53,22 +69,42 @@ class CaseSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         participants = validated_data.pop('participants', [])
+        advocates = validated_data.pop('advocates', [])
         request = self.context['request']
-        case_number = self._generate_case_number()
-        case = Case.objects.create(case_number=case_number, created_by=request.user, **validated_data)
-        if participants:
+        with transaction.atomic():
+            for attempt in range(5):
+                try:
+                    with transaction.atomic():
+                        case = Case.objects.create(case_number=self._generate_case_number(), created_by=request.user, **validated_data)
+                    break
+                except IntegrityError:
+                    if attempt == 4:
+                        raise
             case.participants.set(participants)
-        CaseHistory.objects.create(
-            case=case, user=request.user, action='Case registered',
-            description=f'{case.case_number} was registered.',
-        )
+            case.advocates.set(advocates)
+            CaseHistory.objects.create(case=case, user=request.user, action='Case registered', description=f'{case.case_number} was registered.')
+        return case
+
+    def update(self, instance, validated_data):
+        participants = validated_data.pop('participants', None)
+        advocates = validated_data.pop('advocates', None)
+        case = super().update(instance, validated_data)
+        if participants is not None:
+            case.participants.set(participants)
+        if advocates is not None:
+            case.advocates.set(advocates)
+        CaseHistory.objects.create(case=case, user=self.context['request'].user, action='Case updated', description='Case details were updated.')
         return case
 
     @staticmethod
     def _generate_case_number():
-        import datetime
-        year = datetime.date.today().year
-        seq = Case.objects.count() + 123
+        year = timezone.localdate().year
+        seqs = []
+        for number in Case.objects.values_list('case_number', flat=True):
+            match = re.fullmatch(r'RC\s+(\d+)/' + str(year), number.strip(), re.IGNORECASE)
+            if match:
+                seqs.append(int(match.group(1)))
+        seq = max(seqs) + 1 if seqs else (123 if not Case.objects.exists() else 1)
         return f'RC {seq:05d}/{year}'
 
 
@@ -86,7 +122,7 @@ class CaseStatusUpdateSerializer(serializers.Serializer):
 
 
 class AssignJudgeSerializer(serializers.Serializer):
-    assigned_judge_id = serializers.PrimaryKeyRelatedField(queryset=User.objects.filter(role__name='judge'))
+    assigned_judge_id = serializers.PrimaryKeyRelatedField(queryset=User.objects.filter(role__name='judge', is_active=True, approval_status='approved'))
 
     def save(self, case, user):
         judge = self.validated_data['assigned_judge_id']

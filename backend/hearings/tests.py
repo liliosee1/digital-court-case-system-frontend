@@ -58,3 +58,14 @@ class HearingTests(APITestCase):
             'hearing_date': '2026-02-01', 'hearing_time': '09:00:00', 'status': 'Adjourned', 'notes': '',
         })
         self.assertEqual(res.status_code, 400)
+
+    def test_judge_only_sees_their_own_hearings(self):
+        other_judge = User.objects.create_user(email='other-judge@example.com', full_name='Other Judge', password='pass12345', role=self.judge_role)
+        own = Hearing.objects.create(case=self.case_a, judge=self.judge, courtroom=self.courtroom,
+                                     hearing_date=date(2026, 2, 1), hearing_time='09:00', created_by=self.registrar)
+        Hearing.objects.create(case=self.case_b, judge=other_judge, courtroom=self.courtroom,
+                               hearing_date=date(2026, 2, 2), hearing_time='09:00', created_by=self.registrar)
+        self.client.force_authenticate(self.judge)
+        response = self.client.get('/api/hearings/')
+        self.assertEqual(response.data['count'], 1)
+        self.assertEqual(response.data['results'][0]['id'], own.id)

@@ -11,7 +11,7 @@ from .models import Hearing
 class HearingSerializer(serializers.ModelSerializer):
     case_id = serializers.PrimaryKeyRelatedField(source='case', queryset=Case.objects.all())
     judge_id = serializers.PrimaryKeyRelatedField(
-        source='judge', queryset=User.objects.filter(role__name='judge')
+        source='judge', queryset=User.objects.filter(role__name='judge', is_active=True, approval_status='approved')
     )
     courtroom_id = serializers.PrimaryKeyRelatedField(source='courtroom', queryset=Courtroom.objects.all())
     case_number = serializers.CharField(source='case.case_number', read_only=True)
